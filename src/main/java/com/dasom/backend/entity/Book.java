@@ -2,12 +2,17 @@ package com.dasom.backend.entity;
 
 import com.dasom.backend.enums.BookStatus;
 import jakarta.persistence.*;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "books")
+@Getter
+@NoArgsConstructor
 public class Book {
 
     @Id
@@ -31,8 +36,7 @@ public class Book {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    public Book() {}
-
+    @Builder
     public Book(String title, String author, int price, BookStatus status) {
         this.title = title;
         this.author = author;
@@ -40,17 +44,15 @@ public class Book {
         this.status = status;
     }
 
-    public void update(String title, String author, int price, BookStatus status) {
+    public void update(
+            String title,
+            String author,
+            int price,
+            BookStatus status
+    ) {
         this.title = title;
         this.author = author;
         this.price = price;
         this.status = status;
     }
-
-    public Long getId() { return id; }
-    public String getTitle() { return title; }
-    public String getAuthor() { return author; }
-    public int getPrice() { return price; }
-    public BookStatus getStatus() { return status; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
 }

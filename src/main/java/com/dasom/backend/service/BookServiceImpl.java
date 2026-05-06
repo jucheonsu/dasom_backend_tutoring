@@ -5,6 +5,7 @@ import com.dasom.backend.dto.BookResDTO;
 import com.dasom.backend.entity.Book;
 import com.dasom.backend.enums.BookStatus;
 import com.dasom.backend.repository.BookRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,13 +13,10 @@ import java.util.List;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class BookServiceImpl implements BookService {
 
     private final BookRepository bookRepository;
-
-    public BookServiceImpl(BookRepository bookRepository) {
-        this.bookRepository = bookRepository;
-    }
 
     @Override
     @Transactional(readOnly = true)
@@ -43,12 +41,12 @@ public class BookServiceImpl implements BookService {
                 ? BookStatus.IN_STOCK
                 : dto.getStatus();
 
-        Book book = new Book(
-                dto.getTitle(),
-                dto.getAuthor(),
-                dto.getPrice(),
-                status
-        );
+        Book book = Book.builder()
+                .title(dto.getTitle())
+                .author(dto.getAuthor())
+                .price(dto.getPrice())
+                .status(status)
+                .build();
 
         bookRepository.save(book);
     }
