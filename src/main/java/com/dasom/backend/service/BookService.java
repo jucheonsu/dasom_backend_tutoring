@@ -7,8 +7,8 @@ import java.util.List;
 
 public interface BookService {
     List<BookResDTO> getBooks();
-    BookResDTO getBook(int id);
+    BookResDTO getBook(Long id);
     void createBook(BookReqDTO dto);
-    void updateBook(int id, BookReqDTO dto);
-    void deleteBook(int id);
+    boolean updateBook(Long id, BookReqDTO dto);
+    boolean deleteBook(Long id);
 }

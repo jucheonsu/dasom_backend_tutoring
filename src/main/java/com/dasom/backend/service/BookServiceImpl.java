@@ -2,57 +2,89 @@ package com.dasom.backend.service;
 
 import com.dasom.backend.dto.BookReqDTO;
 import com.dasom.backend.dto.BookResDTO;
+import com.dasom.backend.entity.Book;
+import com.dasom.backend.enums.BookStatus;
+import com.dasom.backend.repository.BookRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@Transactional
 public class BookServiceImpl implements BookService {
 
-    @Override
-    public List<BookResDTO> getBooks() {
+    private final BookRepository bookRepository;
 
-        List<BookResDTO> list = new ArrayList<>();
-
-        for (int i = 1; i <= 5; i++) {
-            list.add(new BookResDTO(
-                    (long) i,
-                    "도서" + i,
-                    "작가" + i,
-                    i * 10000,
-                    LocalDateTime.now()
-            ));
-        }
-
-        return list;
+    public BookServiceImpl(BookRepository bookRepository) {
+        this.bookRepository = bookRepository;
     }
 
     @Override
-    public BookResDTO getBook(int id) {
+    @Transactional(readOnly = true)
+    public List<BookResDTO> getBooks() {
+        return bookRepository.findAll()
+                .stream()
+                .map(BookResDTO::from)
+                .toList();
+    }
 
-        return new BookResDTO(
-                (long) id,
-                "조회된 도서",
-                "홍길동",
-                15000,
-                LocalDateTime.now()
-        );
+    @Override
+    @Transactional(readOnly = true)
+    public BookResDTO getBook(Long id) {
+        return bookRepository.findById(id)
+                .map(BookResDTO::from)
+                .orElse(null);
     }
 
     @Override
     public void createBook(BookReqDTO dto) {
-        System.out.println("도서 등록: " + dto.getTitle());
+        BookStatus status = dto.getStatus() == null
+                ? BookStatus.IN_STOCK
+                : dto.getStatus();
+
+        Book book = new Book(
+                dto.getTitle(),
+                dto.getAuthor(),
+                dto.getPrice(),
+                status
+        );
+
+        bookRepository.save(book);
     }
 
     @Override
-    public void updateBook(int id, BookReqDTO dto) {
-        System.out.println("도서 수정: id=" + id);
+    public boolean updateBook(Long id, BookReqDTO dto) {
+
+        Book book = bookRepository.findById(id)
+                .orElse(null);
+
+        if (book == null) {
+            return false;
+        }
+
+        BookStatus status = dto.getStatus() == null
+                ? book.getStatus()
+                : dto.getStatus();
+
+        book.update(
+                dto.getTitle(),
+                dto.getAuthor(),
+                dto.getPrice(),
+                status
+        );
+
+        return true;
     }
 
     @Override
-    public void deleteBook(int id) {
-        System.out.println("도서 삭제: id=" + id);
+    public boolean deleteBook(Long id) {
+
+        if (!bookRepository.existsById(id)) {
+            return false;
+        }
+
+        bookRepository.deleteById(id);
+        return true;
     }
 }

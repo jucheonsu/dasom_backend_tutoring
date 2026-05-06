@@ -26,29 +26,75 @@ public class BookController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<BookResDTO> getBook(@PathVariable int id) {
-        return ResponseEntity.ok(bookService.getBook(id));
+    public ResponseEntity<?> getBook(@PathVariable Long id) {
+
+        BookResDTO book = bookService.getBook(id);
+
+        if (book == null) {
+            return ResponseEntity.badRequest()
+                    .body(new MessageResDTO(
+                            "존재하지 않는 도서입니다.",
+                            LocalDateTime.now()
+                    ));
+        }
+
+        return ResponseEntity.ok(book);
     }
 
     @PostMapping
     public ResponseEntity<MessageResDTO> createBook(@RequestBody BookReqDTO dto) {
+
         bookService.createBook(dto);
+
         return ResponseEntity.status(201)
-                .body(new MessageResDTO("도서 등록 완료", LocalDateTime.now()));
+                .body(new MessageResDTO(
+                        "도서 등록 완료",
+                        LocalDateTime.now()
+                ));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<MessageResDTO> updateBook(
-            @PathVariable int id,
+            @PathVariable Long id,
             @RequestBody BookReqDTO dto
     ) {
-        bookService.updateBook(id, dto);
-        return ResponseEntity.ok(new MessageResDTO("도서 수정 완료", LocalDateTime.now()));
+
+        boolean result = bookService.updateBook(id, dto);
+
+        if (!result) {
+            return ResponseEntity.badRequest()
+                    .body(new MessageResDTO(
+                            "존재하지 않는 도서입니다.",
+                            LocalDateTime.now()
+                    ));
+        }
+
+        return ResponseEntity.ok(
+                new MessageResDTO(
+                        "도서 수정 완료",
+                        LocalDateTime.now()
+                )
+        );
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<MessageResDTO> deleteBook(@PathVariable int id) {
-        bookService.deleteBook(id);
-        return ResponseEntity.ok(new MessageResDTO("도서 삭제 완료", LocalDateTime.now()));
+    public ResponseEntity<MessageResDTO> deleteBook(@PathVariable Long id) {
+
+        boolean result = bookService.deleteBook(id);
+
+        if (!result) {
+            return ResponseEntity.badRequest()
+                    .body(new MessageResDTO(
+                            "존재하지 않는 도서입니다.",
+                            LocalDateTime.now()
+                    ));
+        }
+
+        return ResponseEntity.ok(
+                new MessageResDTO(
+                        "도서 삭제 완료",
+                        LocalDateTime.now()
+                )
+        );
     }
 }
